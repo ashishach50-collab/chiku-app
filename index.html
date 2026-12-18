@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chiku App — Ashish ka Study Dost</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg1:#1b1140; --bg2:#3b1573; --bg3:#0e5a6d;
+    --card:rgba(255,255,255,.10); --card-border:rgba(255,255,255,.18);
+    --text:#ffffff; --muted:rgba(255,255,255,.75);
+    --accent:#ffb703; --accent2:#ff6b35; --good:#2ee6a8;
+    --shadow:0 14px 34px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg1:#fff3d6; --bg2:#ffd6e8; --bg3:#c8f4ff;
+      --card:rgba(255,255,255,.62); --card-border:rgba(120,70,0,.14);
+      --text:#2b1a4a; --muted:rgba(43,26,74,.68);
+      --shadow:0 14px 30px rgba(120,70,0,.16);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+    color:var(--text); min-height:100dvh; overflow-x:hidden;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3),var(--bg2));
+    background-size:300% 300%;
+    animation:bgMove 14s ease-in-out infinite alternate;
+    padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+  }
+  @keyframes bgMove{from{background-position:0% 40%}to{background-position:100% 60%}}
+  .wrap{max-width:480px;margin:0 auto}
+  .hero{text-align:center;padding:6px 0 2px}
+  .mascot{width:168px;height:168px;margin:0 auto;filter:drop-shadow(0 16px 22px rgba(0,0,0,.30))}
+  .bounce{transform-origin:50% 92%;animation:bounce 1.8s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-13px) scale(.985,1.02)}55%{transform:translateY(0) scale(1.03,.96)}72%{transform:translateY(-6px) scale(1,1)}}
+  .eye{transform-origin:center;transform-box:fill-box;animation:blink 4.2s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  .wing-l{transform-origin:88% 18%;transform-box:fill-box;animation:wave 1.8s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-22deg)}}
+  .wing-r{transform-origin:12% 18%;transform-box:fill-box;animation:waveR 1.8s ease-in-out infinite}
+  @keyframes waveR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(16deg)}}
+  .tuft{transform-origin:50% 100%;transform-box:fill-box;animation:tuft 1.8s ease-in-out infinite}
+  @keyframes tuft{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+  .shadow-ellipse{transform-origin:center;transform-box:fill-box;animation:shadowPulse 1.8s ease-in-out infinite}
+  @keyframes shadowPulse{0%,100%{transform:scaleX(1);opacity:.28}30%{transform:scaleX(.78);opacity:.18}55%{transform:scaleX(1.06);opacity:.32}}
+  h1{font-size:30px;margin:2px 0 4px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 16px;line-height:1.45}
+  .card{
+    background:var(--card);border:1px solid var(--card-border);border-radius:22px;
+    padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(10px);margin-bottom:14px;
+    animation:rise .55s ease both;
+  }
+  .card:nth-of-type(2){animation-delay:.07s}.card:nth-of-type(3){animation-delay:.14s}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .stats{display:flex;align-items:center;gap:14px}
+  .flame{font-size:46px;line-height:1;display:inline-block;transform-origin:50% 90%;animation:flicker .55s ease-in-out infinite alternate}
+  @keyframes flicker{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.14,1.22) rotate(3deg)}}
+  .stats b{font-size:17px;display:block}
+  .stats span{color:var(--muted);font-size:13.5px;line-height:1.4;display:block;margin-top:2px}
+  .bar-label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:8px}
+  .bar-label b{color:var(--text)}
+  .bar{height:16px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;position:relative}
+  .fill{
+    height:100%;width:0;border-radius:99px;position:relative;
+    background:linear-gradient(90deg,var(--accent),var(--accent2),#ff2e88);
+    transition:width 1.4s cubic-bezier(.22,1,.36,1);
+  }
+  .fill::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);
+    background-size:200% 100%;animation:shimmer 1.6s linear infinite;
+  }
+  @keyframes shimmer{from{background-position:180% 0}to{background-position:-60% 0}}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button.action{
+    appearance:none;border:1px solid var(--card-border);cursor:pointer;color:var(--text);
+    background:var(--card);border-radius:20px;padding:18px 10px 15px;box-shadow:var(--shadow);
+    font:inherit;font-weight:700;font-size:16px;backdrop-filter:blur(10px);
+    transition:transform .12s ease,filter .12s ease;animation:rise .55s ease both;
+  }
+  button.action small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.35}
+  button.action .ico{font-size:31px;display:block;margin-bottom:6px}
+  button.action:active{transform:scale(.94);filter:brightness(1.18)}
+  button.action.wide{grid-column:1/-1;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#2b1400;border:none}
+  button.action.wide small{color:rgba(43,20,0,.72)}
+  .note{text-align:center;color:var(--muted);font-size:13px;line-height:1.5;margin:14px 6px 0}
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,80px);
+    background:rgba(20,12,40,.94);color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;font-weight:600;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);transition:transform .3s ease;max-width:92vw;text-align:center;z-index:9;
+  }
+  #toast.show{transform:translate(-50%,0)}
+  .confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;z-index:8;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108dvh) rotate(680deg);opacity:.15}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <svg class="mascot" viewBox="0 0 200 200" role="img" aria-label="Chiku, tumhara study dost">
+      <ellipse class="shadow-ellipse" cx="100" cy="182" rx="46" ry="9" fill="#000"/>
+      <g class="bounce">
+        <path class="wing-l" d="M42 108 Q14 96 20 70 Q44 78 52 100 Z" fill="#ff9f1c"/>
+        <path class="wing-r" d="M158 108 Q186 96 180 70 Q156 78 148 100 Z" fill="#ff9f1c"/>
+        <ellipse cx="100" cy="112" rx="58" ry="62" fill="#ffd60a"/>
+        <ellipse cx="100" cy="132" rx="38" ry="40" fill="#fff3b0"/>
+        <g class="tuft" fill="#ff9f1c">
+          <path d="M92 52 Q84 26 66 20 Q84 40 88 54 Z"/>
+          <path d="M104 50 Q104 22 120 12 Q116 38 110 52 Z"/>
+        </g>
+        <circle cx="66" cy="112" r="11" fill="#ff8fab" opacity=".75"/>
+        <circle cx="134" cy="112" r="11" fill="#ff8fab" opacity=".75"/>
+        <g class="eye"><circle cx="78" cy="98" r="8.5" fill="#241433"/><circle cx="81" cy="95" r="2.8" fill="#fff"/></g>
+        <g class="eye"><circle cx="122" cy="98" r="8.5" fill="#241433"/><circle cx="125" cy="95" r="2.8" fill="#fff"/></g>
+        <path d="M88 112 Q100 104 112 112 Q104 126 100 126 Q96 126 88 112Z" fill="#ff6b35"/>
+        <path d="M72 172 l-8 10 M84 174 l-2 11 M128 172 l8 10 M116 174 l2 11" stroke="#ff6b35" stroke-width="5" stroke-linecap="round"/>
+        <rect x="70" y="34" width="60" height="10" rx="5" fill="#241433" transform="rotate(-7 100 39)"/>
+        <path d="M84 42 q16 12 32 0 l0 12 q-16 10 -32 0Z" fill="#3b1573"/>
+        <path d="M128 40 l0 22" stroke="#ffb703" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="128" cy="66" r="5" fill="#ffb703"/>
+      </g>
+    </svg>
+    <h1>Namaste Ashish Bhai! 🐣</h1>
+    <p class="sub">Main Chiku, tumhara strict dost. Button dabao —<br>kaam seedha Telegram chat me milega. 😤</p>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <span class="flame" aria-hidden="true">🔥</span>
+      <div>
+        <b>Streak todna mana hai Bhai!</b>
+        <span>Roz raat 9–11 padhai. Asli streak aur XP bot me 📊 Report dabane se milega.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="bar-label"><span>🎓 Web Technologies paper tak taiyaari ka samay</span><b id="examDays">…</b></div>
+    <div class="bar"><div class="fill" id="examFill"></div></div>
+    <div class="bar-label" style="margin:8px 0 0"><span id="examNote">21 Dec 2026 ka paper — important topic pehle!</span><b id="examPct"></b></div>
+  </div>
+
+  <div class="grid" id="actions">
+    <button class="action wide" data-cmd="/task"><span class="ico">🎯</span>Aaj ke Task<small>Ek-ek kaam, Done dabate jao</small></button>
+    <button class="action" data-cmd="/plan"><span class="ico">📚</span>Plan<small>Aaj raat 9–11 ka plan</small></button>
+    <button class="action" data-cmd="/mock"><span class="ico">🧪</span>Mock Test<small>5 MCQ, marks ke saath</small></button>
+    <button class="action" data-cmd="/music"><span class="ico">🎵</span>Music<small>Lofi radio + gana preview</small></button>
+    <button class="action" data-cmd="/report"><span class="ico">📊</span>Report<small>Streak, XP, hafte ka hisaab</small></button>
+  </div>
+
+  <p class="note">Top 1% ka rasta ek hi hai Bhai: <b>Learn → Build → Automate → Improve</b> 🚀<br>
+  Button dabao, Chiku chat me hazir hoga.</p>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  var inTelegram = !!(tg && tg.initData);
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch(e){}
+    try {
+      if (tg.themeParams && tg.themeParams.bg_color && tg.colorScheme === "dark") {
+        document.documentElement.style.setProperty("--bg1", tg.themeParams.bg_color);
+      }
+    } catch(e){}
+  }
+
+  // Exam countdown bar — asli date se, koi nakli number nahi
+  var exam = new Date("2026-12-21T09:00:00+05:30");
+  var start = new Date("2026-12-01T00:00:00+05:30");
+  var now = new Date();
+  var days = Math.ceil((exam - now) / 86400000);
+  var pct = Math.max(4, Math.min(100, Math.round((now - start) / (exam - start) * 100)));
+  var daysEl = document.getElementById("examDays");
+  var noteEl = document.getElementById("examNote");
+  if (days > 1) daysEl.textContent = days + " din bache";
+  else if (days === 1) daysEl.textContent = "Kal paper hai!";
+  else if (days === 0) daysEl.textContent = "Aaj paper hai! 🔥";
+  else { daysEl.textContent = "Paper ho gaya 🎉"; noteEl.textContent = "Ab Sem 4 + Top 1% skill mode — roz 9–11 pakka!"; pct = 100; }
+  document.getElementById("examPct").textContent = pct + "% samay gaya";
+  requestAnimationFrame(function(){
+    setTimeout(function(){ document.getElementById("examFill").style.width = pct + "%"; }, 120);
+  });
+
+  var toast = document.getElementById("toast"), toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 3200);
+  }
+  function confetti(){
+    var colors = ["#ffb703","#ff6b35","#2ee6a8","#ff2e88","#4cc9f0"];
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement("span");
+      s.className = "confetti";
+      s.style.left = (Math.random() * 100) + "vw";
+      s.style.background = colors[i % colors.length];
+      s.style.animationDuration = (1.1 + Math.random() * 1.1) + "s";
+      s.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+      document.body.appendChild(s);
+      (function(el){ setTimeout(function(){ el.remove(); }, 2400); })(s);
+    }
+  }
+
+  document.getElementById("actions").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button[data-cmd]");
+    if (!btn) return;
+    var cmd = btn.getAttribute("data-cmd");
+    confetti();
+    if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred("medium"); } catch(e){} }
+    if (inTelegram && tg.sendData) {
+      // Bot ko command bhejo — Chiku chat me jawab dega, app band ho jayega
+      tg.sendData(JSON.stringify({ command: cmd, source: "chiku-miniapp" }));
+    } else if (tg && tg.openTelegramLink) {
+      showToast("Chiku chat khul raha hai Bhai — wahan " + cmd + " chalega 🚀");
+      setTimeout(function(){ tg.openTelegramLink("https://t.me/ChikuStudyBot"); }, 650);
+    } else {
+      // Browser fallback: command copy karo + bot kholo
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).catch(function(){});
+      }
+      showToast("Command copy ho gaya: " + cmd + " — Chiku chat me paste kar do Bhai 📋");
+      setTimeout(function(){ window.open("https://t.me/ChikuStudyBot", "_blank"); }, 900);
+    }
+  });
+})();
+</script>
+</body>
+</html>
