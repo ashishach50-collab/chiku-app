@@ -40,6 +40,8 @@ audio{width:100%;margin-top:10px}img.photo{width:100%;border-radius:16px;margin-
 #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,70px);background:rgba(20,12,40,.95);color:#fff;padding:11px 16px;border-radius:99px;transition:.3s;z-index:11;max-width:92vw;text-align:center;font-weight:600}
 #toast.show{transform:translate(-50%,0)}
 .confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;z-index:9;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(108dvh) rotate(680deg);opacity:.15}}
+.eq{display:none;gap:3px;align-items:flex-end;height:18px}.eq.on{display:inline-flex}.eq i{width:4px;background:var(--good);animation:eq .5s ease-in-out infinite alternate}.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}@keyframes eq{from{height:5px}to{height:18px}}
+button.act{transition:transform .15s}button.act:active{transform:scale(.93) rotate(-1deg)}
 .note{color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><div class="wrap">
@@ -86,7 +88,7 @@ audio{width:100%;margin-top:10px}img.photo{width:100%;border-radius:16px;margin-
 <button class="act" data-cmd="/sawal"><span class="ico">🧠</span>Din ka Sawal</button>
 </div><div class="card"><h3>🧠 Quiz yahin do</h3><div class="row"><input id="quizTopic" placeholder="Topic, jaise Python variables"><button class="go" id="quizStart">Quiz lo</button></div><div class="out" id="quizOut"></div><div class="btns" id="quizBtns"></div></div>
 <div class="card"><div class="out" id="padhaiOut">📸 Photo notes / voice: ye app se mushkil hai Bhai — notes ki photo ya voice note Chiku chat me bhejo, wahan notes ban jayenge.</div>
-<div class="btns"><a href="https://t.me/ChikuStudyBot" target="_blank">💬 Chiku Chat kholo</a></div></div></section>
+<div class="btns" data-btns></div><div class="btns"><a href="https://t.me/ChikuStudyBot" target="_blank">💬 Chiku Chat kholo</a></div></div></section>
 
 <section class="panel" id="p-job"><div class="grid">
 <button class="act" data-cmd="/resume"><span class="ico">📄</span>Resume</button>
@@ -106,10 +108,10 @@ audio{width:100%;margin-top:10px}img.photo{width:100%;border-radius:16px;margin-
 <button class="act" data-cmd="/team research"><span class="ico">🔎</span>Researcher</button>
 <button class="act" data-cmd="/team linkedin"><span class="ico">✍️</span>LinkedIn Writer</button>
 <button class="act" data-cmd="/team career"><span class="ico">🎯</span>Career Hunter</button>
-</div><div class="card"><div class="out" id="teamOut">Dost chuno, phir neeche Chat tab me sawal likho.</div></div></section>
+</div><div class="card"><div class="out" id="teamOut">Dost chuno, phir neeche Chat tab me sawal likho.</div><div class="btns" data-btns></div></div></section>
 
 <section class="panel" id="p-music"><div class="card"><h3>🎵 Live Radio + Gana</h3><div id="stations"><div class="spin"></div></div>
-<audio id="player" controls preload="none"></audio><div class="out" id="musicNote"></div>
+<div class="row" style="align-items:center"><span class="eq" id="eq"><i></i><i></i><i></i></span><b id="nowPlaying">🎧 Kuch nahi baj raha</b></div><audio id="player" controls preload="none"></audio><div class="out" id="musicNote"></div>
 <div class="row"><input id="ganaName" placeholder="Gane ka naam, jaise Kesariya"><button class="go" id="ganaGo">Preview</button></div>
 <div class="out" id="ganaOut"></div></div></section>
 
@@ -131,7 +133,7 @@ audio{width:100%;margin-top:10px}img.photo{width:100%;border-radius:16px;margin-
 
 <section class="panel" id="p-chat"><div class="card"><h3>💬 Chiku se pucho</h3>
 <div class="out" id="chatOut">Jaise likho: cloud samjhao · quiz lo · plan batao</div>
-<div class="row"><input id="chatIn" placeholder="Apna sawal likho Bhai…"><button class="go" id="chatGo">Bhejo</button></div></div></section>
+<div class="btns" data-btns></div><div class="row"><input id="chatIn" placeholder="Apna sawal likho Bhai…"><button class="go" id="chatGo">Bhejo</button></div></div></section>
 
 <p class="note">Learn → Build → Automate → Improve 🚀</p></div>
 <nav class="tabs" id="tabs">
@@ -145,64 +147,21 @@ audio{width:100%;margin-top:10px}img.photo{width:100%;border-radius:16px;margin-
 var API="https://chiku.ashishach50.workers.dev";
 var tg=(window.Telegram&&window.Telegram.WebApp)?window.Telegram.WebApp:null;
 var initData=tg?tg.initData:"";
-if(tg){try{tg.ready();tg.expand();}catch(e){}}
-var $=function(id){return document.getElementById(id)};
-function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3000)}
-function confetti(){var c=["#ffb703","#ff6b35","#2ee6a8","#ff2e88","#4cc9f0"];for(var i=0;i<24;i++){var s=document.createElement("span");s.className="confetti";s.style.left=Math.random()*100+"vw";s.style.background=c[i%5];s.style.animationDuration=(1.1+Math.random())+"s";document.body.appendChild(s);(function(e){setTimeout(function(){e.remove()},2400)})(s)}}
-function api(path,body){
-  return fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":initData},
-    body:body?JSON.stringify(body):undefined}).then(function(r){return r.json()}).then(function(d){
-    if(!d.ok)throw new Error(d.error||"Gadbad ho gayi Bhai");return d});
-}
-function setStats(s){if(!s)return;$("statLine").textContent="🔥 Streak "+s.streak+" din · ⭐ "+s.xp+" XP · "+s.level;
-  $("statSub").textContent=(s.doneToday?"Aaj ka plan pura ✅":"Aaj ka plan baki hai 😤")+" · "+s.countdown;
-  $("xpFill").style.width=Math.min(100,(s.xp%200)/2)+"%";}
-function renderTasks(t){if(!t)return;$("tasks").innerHTML=t.items.map(function(x,i){
-  return '<div class="task'+(x.done?" done":"")+(x.current?" cur":"")+'">'+(x.done?"✅":x.current?"🎯":"⬜")+" "+escapeHtml(x.text)+"</div>"}).join("")+
-  (t.allDone?'<p>🔥 Saare task pure Bhai!</p>':"");}
-function escapeHtml(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
-function showReply(panelId,d){
-  var out=$(panelId);out.textContent=d.text||"Ho gaya Bhai ✅";
-  var holder=out.parentElement.querySelector("[data-btns]")||out.nextElementSibling;
-  if(d.photo){var img=document.createElement("img");img.className="photo";img.src=d.photo;out.appendChild(img)}
-  if(d.audio){var a=document.createElement("audio");a.controls=true;a.src=d.audio;out.appendChild(a)}
-  if(holder&&holder.classList.contains("btns")){holder.innerHTML="";
-    (d.buttons||[]).flat().forEach(function(b){
-      if(b.url){var a=document.createElement("a");a.href=b.url;a.target="_blank";a.textContent=b.text;holder.appendChild(a)}
-      else if(b.callback_data){var btn=document.createElement("button");btn.textContent=b.text;
-        btn.onclick=function(){runCmd(null,b.callback_data,panelId)};holder.appendChild(btn)}
-    });}
-  setStats(d.stats);
-}
-function loading(id){$(id).innerHTML='<div class="spin"></div>Chiku soch raha hai…'}
-function runCmd(cmd,callback,panelId){
-  loading(panelId);
-  api("/app/cmd",callback?{callback:callback}:{command:cmd}).then(function(d){showReply(panelId,d);confetti()})
-  .catch(function(e){$(panelId).textContent="😞 "+e.message});
-}
-var panelFor={padhai:"padhaiOut",job:"jobOut",team:"teamOut",life:"lifeOut"};
-document.querySelectorAll("button[data-cmd]").forEach(function(b){
-  b.addEventListener("click",function(){
-    var sec=b.closest(".panel").id.replace("p-","");
-    runCmd(b.getAttribute("data-cmd"),null,panelFor[sec]||"lifeOut");
-  });
-});
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(!b)return;
-  document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
-  document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id==="p-"+b.dataset.tab)});
-  if(tg&&tg.HapticFeedback)try{tg.HapticFeedback.selectionChanged()}catch(err){}
-});
-if(!initData){$("statLine").textContent="Bhai, app Telegram ke andar kholo";$("statSub").textContent="Chiku chat me 🚀 Chiku App button dabao — wahi se asli data milega.";
-  $("tasks").innerHTML='<div class="btns"><a href="https://t.me/ChikuStudyBot">💬 Chiku Chat kholo</a></div>';$("planOut").textContent="";}
-else{
-  api("/app/stats").then(function(d){setStats(d.stats);renderTasks(d.tasks)}).catch(function(e){toast(e.message)});
+var STATIONS=[{name:"🎧 Lofi Radio (Fluid)",stream:"https://ice1.somafm.com/fluid-128-mp3"},{name:"🥗 Chill Beats",stream:"https://ice1.somafm.com/groovesalad-128-mp3"},{name:"🕉️ Deep Focus",stream:"https://ice1.somafm.com/dronezone-128-mp3"}];
+function playUrl(url,name){var p=$("player");if(p.src===url&&!p.paused){p.pause();$("eq").classList.remove("on");$("nowPlaying").textContent="⏸️ Ruka hua: "+name;return}
+  p.src=url;$("nowPlaying").textContent="⏳ Load ho raha: "+name;
+  p.play().then(function(){$("eq").classList.add("on");$("nowPlaying").textContent="🎧 Baj raha hai: "+name;confetti()})
+  .catch(function(e){$("eq").classList.remove("on");$("nowPlaying").textContent="😞 Play nahi hua Bhai, dobara dabao ya dusra station try karo.";toast(e.message||"Play fail")});}
+function renderStations(list){$("stations").innerHTML="";var holder=document.createElement("div");holder.className="btns";
+  list.forEach(function(st){var b=document.createElement("button");b.textContent="▶️ "+st.name;
+    b.onclick=function(){playUrl(st.stream,st.name)};holder.appendChild(b)});$("stations").appendChild(holder);}
+renderStations(STATIONS);
+
+{
+  api("/app/stats").then(function(d){setStats(d.stats);renderTasks(d.tasks);if(d.guest){$("statSub").textContent=d.note;toast("Guest mode — music chalega, personal data Telegram se milega")}}).catch(function(e){$("statLine").textContent="😞 "+e.message;$("tasks").textContent=e.message});
   api("/app/plan").then(function(d){$("planOut").textContent=d.text;setStats(d.stats);renderTasks(d.tasks)}).catch(function(e){$("planOut").textContent=e.message});
-  api("/app/music",{}).then(function(d){$("musicNote").textContent=d.note;
-    $("stations").innerHTML="";var holder=document.createElement("div");holder.className="btns";
-    d.stations.forEach(function(st){var b=document.createElement("button");b.textContent="▶️ "+st.name;
-      b.onclick=function(){var p=$("player");p.src=st.stream;p.play();toast("🎧 "+st.name+" chal raha hai")};holder.appendChild(b)});
-    $("stations").appendChild(holder);
-  }).catch(function(e){$("stations").textContent=e.message});
+  api("/app/music",{}).then(function(d){$("musicNote").textContent=d.note;if(d.stations&&d.stations.length)renderStations(d.stations)})
+  .catch(function(e){$("musicNote").textContent="Radio list server se nahi aayi, upar wale station phir bhi chalenge Bhai."});
 }
 $("taskDone").onclick=function(){api("/app/task-done",{}).then(function(d){renderTasks(d.tasks);setStats(d.stats);toast(d.message);confetti()}).catch(function(e){toast(e.message)})};
 $("quizStart").onclick=function(){loading("quizOut");$("quizBtns").innerHTML="";
@@ -214,9 +173,11 @@ $("quizStart").onclick=function(){loading("quizOut");$("quizBtns").innerHTML="";
   }).catch(function(e){$("quizOut").textContent=e.message})};
 $("ganaGo").onclick=function(){var q=$("ganaName").value.trim();if(!q)return toast("Gane ka naam likho Bhai");
   loading("ganaOut");api("/app/music",{query:q}).then(function(d){
-    if(d.preview){$("ganaOut").textContent="🎧 "+d.preview.title+" — "+d.preview.artist+" (30-sec preview)";
-      var p=$("player");p.src=d.preview.previewUrl;p.play();}
-    else $("ganaOut").textContent="Preview nahi mila Bhai, dusra naam try karo.";
+    var enc=encodeURIComponent(q);
+    var links='<div class="btns"><a target="_blank" href="https://www.youtube.com/results?search_query='+enc+'">▶️ Poora gana YouTube</a><a target="_blank" href="https://open.spotify.com/search/'+enc+'">🎵 Spotify</a></div>';
+    if(d.preview){$("ganaOut").innerHTML="🎧 "+escapeHtml(d.preview.title)+" — "+escapeHtml(d.preview.artist)+" (30-sec preview yahin bajega)"+links;
+      playUrl(d.preview.previewUrl,d.preview.title);}
+    else $("ganaOut").innerHTML="Preview nahi mila Bhai, poora gana yahan suno:"+links;
   }).catch(function(e){$("ganaOut").textContent=e.message})};
 $("chatGo").onclick=function(){var m=$("chatIn").value.trim();if(!m)return;loading("chatOut");
   api("/app/cmd",{command:m}).then(function(d){showReply("chatOut",d)}).catch(function(e){$("chatOut").textContent=e.message})};
